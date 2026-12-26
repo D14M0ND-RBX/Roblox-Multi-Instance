@@ -1,11 +1,11 @@
 # Glint
 
-> **Version 1.6** - New: the *FPS watcher* keeps your FPS boost settings in place (re-applies them if Roblox changes them back), the FPS boost now also sets max FPS to 1000 and applies an `IxpSettings.json` preset (originals are restored when you turn it off), and the FPS tracker's PresentMon download is verified and self-repairing.
+> **Version 1.7** - fixes for multiple instances, the FPS boost and the FPS cap. Full list in [Update history](#update-history) at the bottom.
 
 A small, local-only Roblox launcher with multi-account swapping, one-click join, and optional FPS tools.
 Made by Diamond.
 
-**GitHub:** https://github.com/D14M0ND-RBX/roblox-multi-instance  |  **Report a bug:** https://github.com/D14M0ND-RBX/roblox-multi-instance/issues
+**GitHub:** https://github.com/D14M0ND-RBX/Roblox-Multi-Instance  |  **Report a bug:** https://github.com/D14M0ND-RBX/Roblox-Multi-Instance/issues
 
 **Your accounts never leave your PC.** There is no server and no analytics. The only extra thing it does is an optional update check against GitHub (you can turn it off). See "Privacy" below.
 
@@ -61,6 +61,9 @@ Roblox normally lets only one window run at a time. **Allow multiple Roblox inst
 - It is a checkbox on the launch screen (and in Settings). Both are the same switch.
 - **It is off by default on a fresh install.** Tick it when you want several accounts running at once.
 - On first use it asks before downloading Microsoft's free `handle64.exe`. If you say no, the box un-ticks itself.
+- **Windows asks for administrator permission** (a Yes/No box) when you tick it, and once each time you open Glint with it ticked. Closing Roblox's lock needs those rights. Press **Yes**. Only a small helper runs as administrator; it closes the `ROBLOX_singletonEvent` in each new Roblox window and quits when Glint does. It only runs `handle64.exe` if Microsoft's signature on it checks out.
+- **Keep Glint running while you play.** It also holds Roblox's "already running" lock, so a Roblox sitting in the tray can't close your games. With *Close this app after launching* on, Glint hides instead and closes itself after Roblox does.
+- Tip: close Roblox completely (tray icon too) before the first launch.
 - If it is off and you press **Launch all** (or pick several accounts), the app asks whether to turn it on. Saying no launches just the first account.
 - If you used an earlier version, your previous choice is kept.
 
@@ -90,7 +93,7 @@ Bloxstrap doesn't just catch the Play button - it keeps **its own copy of Roblox
 - Glint downloads Roblox straight from Roblox's own servers (a few hundred MB, one time) into `%LOCALAPPDATA%\Glint\Versions`, checks every file, and starts games from that copy. **Your normal Roblox install is never touched.**
 - It checks for a newer Roblox each time you launch and updates its own copy automatically (old copies are deleted once no Roblox window is open). If Roblox can't be reached, it just uses the copy it already has.
 - Pressing Play on roblox.com -> Glint -> Glint's own Roblox. You don't need the official Roblox or Bloxstrap installed at all.
-- The FPS boost flags go into Glint's copy too. Multiple instances, the FPS unlocker and the FPS tracker work the same.
+- The FPS boost flags go into Glint's copy too. Multiple instances, the FPS cap and the FPS tracker work the same.
 - Untick it any time and Glint goes back to using the normal Roblox install.
 - It doesn't install WebView2 (Windows 10/11 already has it, and Glint's sign-in window needs it anyway).
 
@@ -122,16 +125,13 @@ You never *need* a link: press **Find game** to search by name. Pasting still wo
 - **Seconds between launches** - the gap between two clients starting. Lower is faster, but a slow PC may need more.
 
 **Performance**
-- **FPS boost / FPS optimization (optimized graphics flags)** - Glint asks about this on first run (Yes/No). When it is ON, Glint does three things, all quietly in the background:
-  1. Writes Roblox's allowed graphics flags (no grass, lower detail distance, grey sky, lowest render quality) into `ClientSettings\ClientAppSettings.json`. Only flags on Roblox's official allowlist are used.
-  2. Replaces `ClientSettings\IxpSettings.json` with Glint's preset (in every Roblox install Glint finds, including Glint's own copy). Your original file is backed up first.
-  3. Sets Roblox's *Maximum Frame Rate* (`FramerateCap` in `GlobalBasicSettings_13.xml`, found in `%LOCALAPPDATA%\Roblox`, then `%APPDATA%\Roblox`) to **1000**. Roblox only allows this to change while no Roblox window is open, so if one is open it is applied the next time it is closed. (The *FPS unlocker* below, if you tick it, uses its own number instead.)
-  
-  **FPS watcher (new in v1.6):** while Glint is open and the FPS boost is ON, Glint checks these files every few seconds. If Roblox or an update changed any of them back, Glint puts its settings back and notes it in the log (at most once a minute). If the FPS boost is OFF, the watcher does nothing at all. With *Close this app after launching* on, Glint stays hidden in the background while the FPS boost is ON (and closes itself a while after Roblox is closed) so the watcher keeps working.
-  
-  **Untick to undo:** your original `ClientAppSettings.json` values, `IxpSettings.json` and frame-rate setting are all put back. Works with Bloxstrap installs too.
-- **FPS unlocker (uncap FPS)** - sets Roblox's own *Maximum Frame Rate* value (default 9999, you can type another number). If the FPS boost is on and this is off, the value is 1000. It can only be changed while **no Roblox window is open**, so it applies on your next launch from here.
-- **FPS tracker overlay** - a draggable box showing real FPS for each Roblox window. Uses Intel's free PresentMon (one-time download, asks first). Windows shows a permission prompt each time it starts. Needs borderless/windowed Roblox to be visible on top. While it is on and the app is set to close after launching (or skips the launch screen), it stays in the background so the overlay keeps updating, and closes itself once Roblox is closed.
+- **FPS boost** - asked once on first run. Writes graphics flags from Roblox's official allowlist into `ClientSettings\ClientAppSettings.json` in every Roblox install Glint finds. Your own flags are kept and originals are put back when you turn it off.
+  - **Boost level: Max FPS** - no grass, low-detail distant objects, grey sky, lowest render quality, low textures.
+  - **Boost level: Balanced** - no grass, no anti-aliasing, distant detail reduced a little. Still looks like the normal game.
+- **FPS cap** - sets Roblox's own *Maximum Frame Rate* (`FramerateCap` in `GlobalBasicSettings_13.xml`). Pick from the list or type a number. The default is **240**, the highest Roblox's own menu offers; higher numbers may be ignored. With the boost on and this off, the cap is 240. It can only be changed while **no Roblox window is open** (a Roblox waiting in the tray is fine).
+- **Check performance settings** - writes to the log how many boost flags are really in each install and what max FPS is in Roblox's file. Use it if something seems off, and include it in bug reports.
+- **FPS watcher** - while Glint is open with the boost or cap on, it puts the settings back if Roblox or an update changes them.
+- **FPS tracker overlay** - a draggable box showing real FPS for each Roblox window. Uses Intel's free PresentMon (one-time download, asks first). Windows shows a permission prompt each time it starts. Needs borderless/windowed Roblox to be visible on top.
 
 **Data**
 - **Desktop shortcut** - creates a Glint icon on your desktop.
@@ -140,8 +140,8 @@ You never *need* a link: press **Find game** to search by name. Pasting still wo
 ## Privacy
 
 - Accounts are stored in `%APPDATA%\DiamondLauncher\accounts.dat`, encrypted with Windows DPAPI. Only the same Windows user on the same PC can open it - copying the file elsewhere is useless.
-- You type your password only on Roblox's own login page, never into this app.
-- The FPS boost only edits Roblox's own settings files on this PC (`ClientAppSettings.json`, `IxpSettings.json`, `GlobalBasicSettings_13.xml`). It backs up what it replaces and restores it when you turn the boost off. Nothing about it is sent anywhere.
+- You type your password only on Roblox's own login page, never into this app. The sign-in window hands the login to Glint encrypted; it is never written to disk in plain text.
+- The FPS boost only edits Roblox's own settings files on this PC (`ClientAppSettings.json`, `GlobalBasicSettings_13.xml`). It backs up what it replaces and restores it when you turn the boost off. Nothing about it is sent anywhere.
 - The only network traffic is to Roblox (sign-in, joining and the game search - the words you search for go to Roblox's search, nothing else), the optional update check (a read-only request to `api.github.com` for the latest release - nothing about you is sent; switch it off in Settings), plus, if you turn on *Use Glint's own Roblox*, downloads of Roblox itself from Roblox's servers (`clientsettingscdn.roblox.com` for the version number, `setup.rbxcdn.com` for the files), plus these optional one-time downloads that always ask first: `handle64.exe` (Microsoft) and `PresentMon.exe` (Intel, from GitHub).
 - *Open Roblox links with Glint* (off by default) changes the `roblox-player` and `roblox` link handlers under `HKEY_CURRENT_USER` only - no administrator rights, nothing system-wide. Turning it off restores the originals.
 - Source is a single readable file: open `Glint.bat` in Notepad - the code is below the launcher part. The embedded icon data is kept at the very bottom.
@@ -150,15 +150,15 @@ You never *need* a link: press **Find game** to search by name. Pasting still wo
 
 Glint can check your GitHub for a newer version each time it opens, and offer to install it.
 
-**Already set up:** `UPDATE_REPO` in `Glint.bat` points to `D14M0ND-RBX/roblox-multi-instance`. The repository must stay **public** (the updater can't read private ones).
+**Already set up:** `UPDATE_REPO` in `Glint.bat` points to `D14M0ND-RBX/Roblox-Multi-Instance`. The repository must stay **public** (the updater can't read private ones).
 
 **Releasing a new version**
-1. Raise the version in `Glint.bat`: `APP_NAME, APP_VERSION = "Glint", "1.7"`.
-2. On GitHub: **Releases -> Draft a new release**. Make the tag `v1.7` (it must be higher than the old one).
+1. Raise the version in `Glint.bat`: `APP_NAME, APP_VERSION = "Glint", "1.8"`.
+2. On GitHub: **Releases -> Draft a new release**. Make the tag `v1.8` (it must be higher than the old one).
 3. Attach `Glint.bat`. If you also publish the exe, run `Build-Glint-Exe.bat` and attach `Glint.exe` too. (The attached file names must start with `Glint`.)
 4. Write a short description - it is shown to users in the update prompt. Publish.
 
-**What users see:** the next time they open Glint it says "Glint v1.2 is available - update now?". Yes downloads the file, replaces the old one and restarts. No does nothing (it asks again next launch).
+**What users see:** the next time they open Glint it says "Glint v1.8 is available - update now?". Yes downloads the file, replaces the old one and restarts. No does nothing (it asks again next launch).
 
 **Safety:** it only downloads from github.com, refuses a file that isn't a valid Glint, and keeps the old exe as `Glint.exe.old` until the next start. For extra safety, attach a file named `Glint.bat.sha256` (or `Glint.exe.sha256`) containing the file's SHA-256 hash and the updater will verify it. To make the hash, run `certutil -hashfile Glint.bat SHA256` and paste the long hex line into that file.
 
@@ -167,7 +167,7 @@ Glint can check your GitHub for a newer version each time it opens, and offer to
 Press **Report a bug** (bottom left of the launch screen, or in Settings under *Data*).
 
 1. Write what went wrong at the top (the "What went wrong" part).
-2. Press **Copy & open GitHub**. This copies the report and opens a new issue on https://github.com/D14M0ND-RBX/roblox-multi-instance/issues/new
+2. Press **Copy & open GitHub**. This copies the report and opens a new issue on https://github.com/D14M0ND-RBX/Roblox-Multi-Instance/issues/new
 3. Paste it into the issue (Ctrl+V) and submit. You need a free GitHub account.
 
 By default the report contains **no personal or technical details** - only what you type plus the Glint version. If you want to help the developer fix it faster, tick *Also include technical details* to add your Windows version, settings and recent log. Even then, login cookies, private-server codes and your Windows username are removed, and account names become `account#1`, `account#2`...
@@ -199,13 +199,13 @@ Check the log box in Settings (or `%APPDATA%\DiamondLauncher\glint.log`). If you
 
 **Private server doesn't join.** Roblox changes these internal links now and then. Try the share link or the plain game link, and report what the log box in Settings says.
 
-**FPS unlocker says close Roblox.** Close every Roblox window, then press Launch again.
+**"Close your Roblox windows first".** Close every Roblox window, then press Launch again.
 
 **Nothing changed after FPS boost.** Flags are read when Roblox starts - restart any open Roblox windows.
 
 **The FPS counter says "waiting for Roblox..." forever.** Accept the Windows administrator prompt when the tracker starts, and allow `PresentMon.exe` (in `%APPDATA%\DiamondLauncher`) in your antivirus. Glint re-downloads PresentMon by itself if the file is damaged. Roblox must be visible on screen (not minimized).
 
-**Roblox says it is already running / won't open a second window.** Make sure *Allow multiple Roblox instances* is ticked, and if Roblox was already open before this app, close it first. If it still fails, run Glint as administrator.
+**Only one Roblox opens / the first one closes.** Tick *Allow multiple Roblox instances* and press **Yes** on the administrator box (refused it? untick and tick again). Close Roblox completely, tray icon included, then launch from Glint. The log should say *Closed the Roblox singleton event* for each window. Don't run another multi-instance tool at the same time.
 
 **The second account doesn't open when I launch quickly.** Raise *Seconds between launches* in Settings (try 10). The first client needs a moment to start before the next one can.
 
@@ -244,8 +244,24 @@ The exe appears in the `dist` folder.
 
 ## Removing it
 
-Untick *Open Roblox links with Glint*, *Use Glint's own Roblox*, *FPS boost* and *FPS unlocker* (this restores your settings), press *Wipe all data*, then delete the folders `%APPDATA%\DiamondLauncher` and `%LOCALAPPDATA%\Glint` (Glint's own Roblox), the `.bat` and `Glint.exe` (unpin it from the taskbar first).
+Untick *Open Roblox links with Glint*, *Use Glint's own Roblox*, *FPS boost* and *FPS cap* (this restores your settings), press *Wipe all data*, then delete the folders `%APPDATA%\DiamondLauncher` and `%LOCALAPPDATA%\Glint` (Glint's own Roblox), the `.bat` and `Glint.exe` (unpin it from the taskbar first).
 
 ---
 
 Not affiliated with Roblox Corporation. Running several clients at once is not officially supported by Roblox - use at your own risk.
+
+## Update history
+
+**1.7**
+- Multiple instances works: the singleton event is now closed by an administrator helper (before, Windows silently refused).
+- Glint now really holds Roblox's lock, so a tray copy can't close your games.
+- FPS cap: applies even when Roblox is waiting in the tray, default 240 (old 9999 is changed to 240), pick from a list.
+- FPS boost: new Max FPS / Balanced levels; removed the `IxpSettings.json` preset and put your original file back.
+- New **Check performance settings** button.
+- Old copies of Glint's own Roblox stuck in the tray are closed.
+- Safer: login is encrypted even in the temporary hand-over file, saved accounts can't be left half written.
+
+**1.6.2** - More texture and anti-aliasing flags; installs in Program Files are covered too.
+
+**1.6** - FPS watcher, `IxpSettings.json` preset (removed again in 1.7), checked PresentMon download.
+
